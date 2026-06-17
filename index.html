@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Torre Olimpo">
+<meta name="theme-color" content="#1A237E">
+<title>Torre Olimpo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root{
+  --navy:#1A237E;--navy-dark:#0D1757;--navy-light:#283593;
+  --green:#2E7D32;--green-bg:#E8F5E9;--green-text:#1B5E20;
+  --orange:#E65100;--orange-bg:#FFF3E0;--orange-text:#BF360C;
+  --red:#B71C1C;--red-bg:#FFEBEE;--red-text:#7F0000;
+  --gray:#757575;--gray-bg:#F5F5F5;--gray-text:#424242;
+  --blue-bg:#E8EAF6;--blue-text:#283593;
+  --white:#FFFFFF;--surface:#F8F9FF;--border:#E8EAF0;
+  --text:#1A1A2E;--text2:#5C5C7A;--text3:#9898B0;
+  --radius:14px;--radius-sm:8px;--radius-pill:999px;
+  --font:'DM Sans',sans-serif;--mono:'DM Mono',monospace;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--surface);font-family:var(--font);color:var(--text)}
+img{display:block}
+
+/* ── Layout ─────────────────────────────── */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;max-width:480px;margin:0 auto;background:var(--white);position:relative;overflow:hidden}
+.topbar{background:var(--navy);color:#fff;padding:48px 20px 16px;flex-shrink:0}
+.topbar-row{display:flex;align-items:center;gap:10px}
+.topbar h1{font-size:18px;font-weight:600;letter-spacing:-.3px;flex:1}
+.topbar .sub{font-size:12px;opacity:.65;margin-top:2px}
+.topbar .dt{font-size:12px;font-family:var(--mono);background:rgba(255,255,255,.15);padding:4px 10px;border-radius:var(--radius-pill)}
+
+/* sync status */
+.sync-bar{display:flex;align-items:center;gap:6px;padding:6px 20px;font-size:11px;font-weight:600;background:rgba(255,255,255,.08);color:rgba(255,255,255,.75);flex-shrink:0;min-height:26px;transition:background .3s}
+.sync-bar.syncing{background:rgba(255,193,7,.15);color:#FFD54F}
+.sync-bar.error{background:rgba(183,28,28,.2);color:#EF9A9A}
+.sync-bar.ok{background:rgba(46,125,50,.15);color:#A5D6A7}
+.sync-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+.sync-bar.syncing .sync-dot{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{opacity:.2}}
+
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(72px + var(--safe-bottom))}
+
+/* ── Bottom nav ──────────────────────────── */
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:calc(64px + var(--safe-bottom));background:var(--white);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;z-index:50}
+.bn-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 2px;background:none;border:none;cursor:pointer;color:var(--text3);font-size:10px;font-family:var(--font);font-weight:500;transition:color .15s;position:relative}
+.bn-btn i{font-size:22px;transition:color .15s}
+.bn-btn.active{color:var(--navy)}
+.bn-btn .nb{position:absolute;top:2px;right:calc(50% - 18px);background:var(--red);color:#fff;font-size:9px;font-weight:600;padding:1px 5px;border-radius:var(--radius-pill);min-width:16px;text-align:center}
+
+/* ── Pages ───────────────────────────────── */
+.page{display:none;padding:16px}.page.active{display:block}
+
+/* ── Search ──────────────────────────────── */
+.search-wrap{display:flex;gap:8px;margin-bottom:14px}
+.search-wrap input{flex:1;padding:10px 14px 10px 38px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none;transition:border .15s}
+.search-wrap input:focus{border-color:var(--navy)}
+.search-ico{position:absolute;left:30px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:16px;pointer-events:none}
+.search-rel{position:relative;flex:1}
+.fsel{padding:10px 12px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:13px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none}
+
+/* ── Floor cards ─────────────────────────── */
+.floor-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.floor-hdr{display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer;user-select:none;transition:background .1s}
+.floor-hdr:active{background:var(--surface)}
+.fbadge{background:var(--navy);color:#fff;font-size:11px;font-weight:600;padding:4px 11px;border-radius:var(--radius-pill);min-width:72px;text-align:center;font-family:var(--mono)}
+.fpw{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.fpb{height:100%;border-radius:3px;transition:width .4s}
+.fpct{font-size:12px;font-family:var(--mono);font-weight:500;color:var(--text2);min-width:32px;text-align:right}
+.fchev{color:var(--text3);font-size:18px;transition:transform .2s;flex-shrink:0}.fchev.open{transform:rotate(180deg)}
+.floor-body{display:none;border-top:1px solid var(--border)}.floor-body.open{display:block}
+
+/* ── Etapa rows ──────────────────────────── */
+.erow{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)}.erow:last-child{border-bottom:none}
+.eico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.einfo{flex:1;min-width:0}
+.ename{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edate{font-size:11px;color:var(--text3);margin-top:2px}
+.eacts{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.sbadge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:var(--radius-pill);white-space:nowrap;letter-spacing:.2px}
+.sc{background:var(--green-bg);color:var(--green-text)}
+.sa{background:var(--orange-bg);color:var(--orange-text)}
+.sat{background:var(--red-bg);color:var(--red-text)}
+.sp{background:var(--gray-bg);color:var(--gray-text)}
+.btr{width:32px;height:32px;border-radius:10px;border:1.5px solid var(--border);background:var(--white);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text2);flex-shrink:0;transition:all .15s}
+.btr:active{transform:scale(.92)}
+.btr.done{background:var(--green);border-color:var(--green);color:#fff}
+.btr.cam{background:var(--blue-bg);border-color:#C5CAE9;color:var(--blue-text)}
+.pthumb{width:34px;height:34px;border-radius:8px;object-fit:cover;cursor:pointer;border:1.5px solid var(--border);flex-shrink:0}
+
+/* ── KPI cards ───────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.kcard{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+.klbl{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:4px;display:flex;align-items:center;gap:5px;text-transform:uppercase;letter-spacing:.4px}
+.kval{font-size:28px;font-weight:600;font-family:var(--mono);letter-spacing:-1px}
+.ksub{font-size:11px;color:var(--text3);margin-top:2px}
+.kvg{color:var(--green)}.kvo{color:var(--orange)}.kvr{color:var(--red)}.kvgr{color:var(--gray)}
+
+/* ── Progress bars ───────────────────────── */
+.psec{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+.psec-title{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:12px;display:flex;align-items:center;gap:6px;text-transform:uppercase;letter-spacing:.4px}
+.prow{display:flex;align-items:center;gap:10px;margin-bottom:9px}.prow:last-child{margin-bottom:0}
+.plbl{font-size:12px;color:var(--text);width:82px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pbw{flex:1;height:7px;background:var(--surface);border-radius:4px;overflow:hidden;border:1px solid var(--border)}
+.pbar{height:100%;border-radius:4px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+.pnum{font-size:11px;font-family:var(--mono);color:var(--text2);width:30px;text-align:right;flex-shrink:0}
+
+/* ── Modal ───────────────────────────────── */
+.mwrap{display:none;position:absolute;inset:0;background:rgba(10,10,30,.55);z-index:100;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+.mwrap.open{display:flex}
+.mbox{background:var(--white);border-radius:24px 24px 0 0;padding:20px 20px calc(20px + var(--safe-bottom));width:100%;max-height:90vh;overflow-y:auto}
+.mhandle{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.mtitle{font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text);display:flex;align-items:center;gap:8px}
+.mfield{margin-bottom:13px}
+.mfield label{font-size:12px;font-weight:600;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.3px}
+.mfield input,.mfield textarea,.mfield select{width:100%;padding:11px 14px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:14px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none;transition:border .15s;-webkit-appearance:none}
+.mfield input:focus,.mfield textarea:focus,.mfield select:focus{border-color:var(--navy);background:var(--white)}
+.mfield textarea{height:72px;resize:none}
+.macts{display:flex;gap:10px;margin-top:16px}
+.btn{padding:12px 20px;border-radius:var(--radius);font-size:14px;font-weight:600;font-family:var(--font);cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text);flex:1;transition:all .15s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btnp{background:var(--navy);border-color:var(--navy);color:#fff}
+.btnp:active{background:var(--navy-dark)}
+
+/* ── Photo upload ────────────────────────── */
+.uarea{border:2px dashed var(--border);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;position:relative;transition:all .15s}
+.uarea:active,.uarea:hover{border-color:var(--navy);background:var(--blue-bg)}
+.uarea input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.uarea i{font-size:28px;color:var(--text3);margin-bottom:6px;display:block}
+.uarea p{font-size:13px;color:var(--text2);font-weight:500}
+.uarea small{font-size:11px;color:var(--text3)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.pitem{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid var(--border)}
+.pitem img{width:100%;height:100%;object-fit:cover;cursor:pointer}
+.pdel{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;background:rgba(183,28,28,.9);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+
+/* ── Lightbox ────────────────────────────── */
+.lbwrap{display:none;position:absolute;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.lbwrap.open{display:flex}
+.lbwrap img{max-width:calc(100% - 40px);max-height:65vh;border-radius:12px;object-fit:contain}
+.lbclose{position:absolute;top:52px;right:20px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.lbnav{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.15);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px}
+.lb-controls{display:flex;align-items:center;gap:16px}
+.lbcap{color:rgba(255,255,255,.6);font-size:12px;font-family:var(--mono)}
+
+/* ── Alerts ──────────────────────────────── */
+.alert-sec{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.alert-hdr{display:flex;align-items:center;gap:8px;padding:13px 16px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.alert-row{display:flex;align-items:center;gap:10px;padding:11px 16px;border-top:1px solid var(--border)}
+.alert-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+
+/* ── Fotos page ──────────────────────────── */
+.fotos-section{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:12px}
+.fotos-hdr{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.fotos-hdr span{font-size:14px;font-weight:600;color:var(--navy);flex:1}
+.fotos-body{padding:14px}
+.etapa-fotos{margin-bottom:14px}.etapa-fotos:last-child{margin-bottom:0}
+.etapa-fotos-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+
+/* ── Relatório page ──────────────────────── */
+.rpanel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.rpanel-title{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:.4px}
+.rchkrow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.rchkrow:last-child{border-bottom:none}
+.rchkrow input[type=checkbox]{width:17px;height:17px;cursor:pointer;accent-color:var(--navy);flex-shrink:0}
+.rchkrow label{font-size:13px;color:var(--text);cursor:pointer;flex:1;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.rchkrow label strong{font-weight:600}
+.gen-btn{width:100%;padding:15px;border-radius:var(--radius);background:var(--navy);color:#fff;border:none;font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .15s;letter-spacing:-.2px}
+.gen-btn:active{background:var(--navy-dark);transform:scale(.98)}
+.sel-btns{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sel-btn{padding:7px 13px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;font-family:var(--font);cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text2);transition:all .15s}
+.sel-btn:active{background:var(--surface)}
+.succ-banner{background:var(--green-bg);border:1px solid #A5D6A7;border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:10px;margin-top:12px}
+.succ-banner i{font-size:22px;color:var(--green);flex-shrink:0}
+.succ-banner div{font-size:13px;color:var(--green-text);font-weight:500;line-height:1.5}
+.succ-banner small{font-size:11px;color:var(--green-text);opacity:.8}
+
+/* ── Tela de Login ───────────────────────── */
+.login-overlay{position:fixed;inset:0;background:var(--navy);display:flex;align-items:center;justify-content:center;z-index:500;padding:24px}
+.login-overlay.hidden{display:none}
+.login-box{background:var(--white);border-radius:24px;padding:32px 28px;width:100%;max-width:400px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo i{font-size:48px;color:var(--navy);display:block;margin-bottom:8px}
+.login-logo h2{font-size:22px;font-weight:700;color:var(--text);letter-spacing:-.5px}
+.login-logo p{font-size:13px;color:var(--text2);margin-top:4px}
+.login-field{margin-bottom:14px}
+.login-field label{font-size:11px;font-weight:700;color:var(--text2);display:block;margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.login-field input{width:100%;padding:13px 16px;border:1.5px solid var(--border);border-radius:var(--radius);font-size:15px;font-family:var(--font);color:var(--text);background:var(--surface);outline:none;transition:border .15s}
+.login-field input:focus{border-color:var(--navy);background:var(--white)}
+.login-btn{width:100%;padding:15px;border-radius:var(--radius);background:var(--navy);color:#fff;border:none;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer;transition:background .15s;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:9px;letter-spacing:-.2px}
+.login-btn:active{background:var(--navy-dark)}
+.login-btn:disabled{opacity:.6;cursor:not-allowed}
+.login-err{font-size:13px;color:var(--red);font-weight:600;text-align:center;margin-top:12px;min-height:20px}
+.logout-btn{background:none;border:1.5px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);padding:4px 12px;border-radius:var(--radius-pill);font-size:11px;font-weight:600;font-family:var(--font);cursor:pointer;transition:all .15s}
+.logout-btn:active{background:rgba(255,255,255,.15)}
+
+.pcbadge{background:var(--blue-bg);color:var(--blue-text);font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--radius-pill)}
+.todaytag{background:var(--blue-bg);color:var(--blue-text);font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--radius-pill)}
+.empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.empty i{font-size:40px;display:block;margin-bottom:12px;opacity:.35}
+.empty p{font-size:14px;line-height:1.6}
+.spin{display:inline-block;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">
+      <i class="ti ti-building-skyscraper" aria-hidden="true"></i>
+      <h2>Torre Olimpo</h2>
+      <p>Acompanhamento de obras</p>
+    </div>
+    <div class="login-field">
+      <label>Usuário</label>
+      <input type="text" id="ln-user" placeholder="Seu usuário" autocomplete="username" autocapitalize="none">
+    </div>
+    <div class="login-field">
+      <label>Senha</label>
+      <input type="password" id="ln-pass" placeholder="Sua senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="login-field">
+      <label>Obra / Projeto</label>
+      <input type="text" id="ln-obra" placeholder="Ex: Torre Olimpo — Bloco A" autocomplete="off">
+    </div>
+    <button class="login-btn" id="ln-btn" onclick="doLogin()">
+      <i class="ti ti-login" aria-hidden="true"></i> Entrar
+    </button>
+    <div class="login-err" id="ln-err"></div>
+  </div>
+</div>
+
+<div class="app">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-row">
+      <i class="ti ti-building" style="font-size:20px;opacity:.8" aria-hidden="true"></i>
+      <div style="flex:1">
+        <h1>Torre Olimpo</h1>
+        <div class="sub" id="topbar-sub">Gestão de serviços</div>
+      </div>
+      <span class="dt" id="today-label"></span>
+      <button class="logout-btn" onclick="doLogout()" title="Sair">
+        <i class="ti ti-logout" style="font-size:12px;vertical-align:-1px" aria-hidden="true"></i> Sair
+      </button>
+    </div>
+  </div>
+
+  <!-- Sync bar -->
+  <div class="sync-bar" id="sync-bar">
+    <div class="sync-dot"></div>
+    <span id="sync-msg">Conectando...</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <!-- Andamento -->
+    <div class="page active" id="page-andamento">
+      <div class="search
