@@ -220,7 +220,7 @@ img{display:block}
   <div class="login-box">
     <div class="login-logo">
       <i class="ti ti-building-skyscraper" aria-hidden="true"></i>
-      <h2>Torre Olimpo</h2>
+      <h2>Torre Gênesis</h2>
       <p>Acompanhamento de obras</p>
     </div>
     <div class="login-field">
@@ -233,7 +233,7 @@ img{display:block}
     </div>
     <div class="login-field">
       <label>Obra / Projeto</label>
-      <input type="text" id="ln-obra" placeholder="Ex: Torre Olimpo — Bloco A" autocomplete="off">
+      <input type="text" id="ln-obra" placeholder="Ex: Torre Gênesis — Bloco A" autocomplete="off">
     </div>
     <button class="login-btn" id="ln-btn" onclick="doLogin()">
       <i class="ti ti-login" aria-hidden="true"></i> Entrar
@@ -249,7 +249,7 @@ img{display:block}
     <div class="topbar-row">
       <i class="ti ti-building" style="font-size:20px;opacity:.8" aria-hidden="true"></i>
       <div style="flex:1">
-        <h1>Torre Olimpo</h1>
+        <h1>Torre Gênesis</h1>
         <div class="sub" id="topbar-sub">Gestão de serviços</div>
       </div>
       <span class="dt" id="today-label"></span>
@@ -317,7 +317,7 @@ img{display:block}
       </div>
       <div class="rpanel">
         <div class="rpanel-title"><i class="ti ti-settings" aria-hidden="true"></i>Opções</div>
-        <div class="mfield"><label>Título do relatório</label><input type="text" id="rel-titulo" value="Relatório de Serviços — Torre Olimpo"></div>
+        <div class="mfield"><label>Título do relatório</label><input type="text" id="rel-titulo" value="Relatório de Serviços — Torre Gênesis"></div>
         <div class="mfield"><label>Responsável</label><input type="text" id="rel-resp" placeholder="Nome do responsável..."></div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
           <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text);font-weight:500"><input type="checkbox" id="rel-fotos" checked style="accent-color:var(--navy);width:16px;height:16px"> Incluir fotos</label>
@@ -974,7 +974,7 @@ function driveViewUrl(url){
 }
 
 function gerarRelatorio(){
-  const titulo=document.getElementById('rel-titulo').value||'Relatório de Serviços — Torre Olimpo';
+  const titulo=document.getElementById('rel-titulo').value||'Relatório de Serviços — Torre Gênesis';
   const resp=document.getElementById('rel-resp').value;
   const incFotos=document.getElementById('rel-fotos').checked;
   const incObs=document.getElementById('rel-obs').checked;
@@ -1051,7 +1051,7 @@ function gerarRelatorio(){
     +'<div style="background:#FFEBEE;border-radius:8px;padding:16px;text-align:center"><div style="font-size:11px;color:#7F0000;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">Atrasados</div><div style="font-size:30px;font-weight:700;color:#7F0000">'+atr+'</div><div style="font-size:11px;color:#B71C1C">'+Math.round(atr/tot*100)+'% do total</div></div>'
     +'<div style="background:#E8EAF6;border-radius:8px;padding:16px;text-align:center"><div style="font-size:11px;color:#283593;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">Total serviços</div><div style="font-size:30px;font-weight:700;color:#283593">'+tot+'</div><div style="font-size:11px;color:#3949AB">'+andSel.length+' andares</div></div>'
     +'</div>'+body
-    +'<div style="margin-top:24px;padding-top:14px;border-top:1px solid #E0E0E0;text-align:center;font-size:11px;color:#9E9E9E">Torre Olimpo · '+dataNow+' às '+hora+(resp?' · '+resp:'')+'</div>'
+    +'<div style="margin-top:24px;padding-top:14px;border-top:1px solid #E0E0E0;text-align:center;font-size:11px;color:#9E9E9E">Torre Gênesis · '+dataNow+' às '+hora+(resp?' · '+resp:'')+'</div>'
     +'</div><div class="noprint" style="position:fixed;bottom:20px;right:20px">'
     +'<button onclick="window.print()" style="background:#1A237E;color:#fff;border:none;padding:12px 22px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:700;font-family:Arial">Imprimir / Salvar PDF</button>'
     +'</div></body></html>';
