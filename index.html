@@ -269,4 +269,846 @@ img{display:block}
   <div class="content">
     <!-- Andamento -->
     <div class="page active" id="page-andamento">
-      <div class="search
+      <div class="search-wrap">
+        <div class="search-rel">
+          <i class="ti ti-search search-ico" aria-hidden="true"></i>
+          <input type="text" placeholder="Buscar andar ou serviço..." id="srch" oninput="renderAndamento()">
+        </div>
+        <select class="fsel" id="fstatus" onchange="renderAndamento()">
+          <option value="">Todos</option>
+          <option value="concluido">✅ Concluído</option>
+          <option value="andamento">🔄 Em andamento</option>
+          <option value="atrasado">⚠️ Atrasado</option>
+          <option value="pendente">⏳ Pendente</option>
+        </select>
+      </div>
+      <div id="and-list"></div>
+    </div>
+
+    <!-- Dashboard -->
+    <div class="page" id="page-dashboard">
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="psec">
+        <div class="psec-title"><i class="ti ti-layers" aria-hidden="true"></i>Por andar</div>
+        <div id="prog-and"></div>
+      </div>
+      <div class="psec">
+        <div class="psec-title"><i class="ti ti-tool" aria-hidden="true"></i>Por etapa</div>
+        <div id="prog-et"></div>
+      </div>
+    </div>
+
+    <!-- Alertas -->
+    <div class="page" id="page-alertas"><div id="alertas-list"></div></div>
+
+    <!-- Fotos -->
+    <div class="page" id="page-fotos"><div id="fotos-list"></div></div>
+
+    <!-- Relatório -->
+    <div class="page" id="page-relatorio">
+      <div class="rpanel">
+        <div class="rpanel-title"><i class="ti ti-filter" aria-hidden="true"></i>Selecionar andares</div>
+        <div class="sel-btns">
+          <button class="sel-btn" onclick="selAll(true)"><i class="ti ti-checks" style="font-size:13px" aria-hidden="true"></i> Todos</button>
+          <button class="sel-btn" onclick="selAll(false)"><i class="ti ti-x" style="font-size:13px" aria-hidden="true"></i> Limpar</button>
+          <button class="sel-btn" onclick="selConcluidos()"><i class="ti ti-circle-check" style="font-size:13px" aria-hidden="true"></i> Só concluídos</button>
+        </div>
+        <div id="rel-checklist"></div>
+      </div>
+      <div class="rpanel">
+        <div class="rpanel-title"><i class="ti ti-settings" aria-hidden="true"></i>Opções</div>
+        <div class="mfield"><label>Título do relatório</label><input type="text" id="rel-titulo" value="Relatório de Serviços — Torre Olimpo"></div>
+        <div class="mfield"><label>Responsável</label><input type="text" id="rel-resp" placeholder="Nome do responsável..."></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:4px">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text);font-weight:500"><input type="checkbox" id="rel-fotos" checked style="accent-color:var(--navy);width:16px;height:16px"> Incluir fotos</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text);font-weight:500"><input type="checkbox" id="rel-obs" checked style="accent-color:var(--navy);width:16px;height:16px"> Incluir observações</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;color:var(--text);font-weight:500"><input type="checkbox" id="rel-pen" style="accent-color:var(--navy);width:16px;height:16px"> Incluir pendentes</label>
+        </div>
+      </div>
+      <button class="gen-btn" onclick="gerarRelatorio()">
+        <i class="ti ti-file-download" aria-hidden="true"></i> Gerar relatório PDF
+      </button>
+      <div id="preview-area"></div>
+    </div>
+
+    <!-- Config removido — configuração feita diretamente no código (GAS_URL) e no Drive -->
+  </div>
+
+  <!-- Bottom Nav -->
+  <div class="bottom-nav">
+    <button class="bn-btn active" onclick="showPage('andamento')" id="tab-andamento">
+      <i class="ti ti-list-check" aria-hidden="true"></i>Andamento
+    </button>
+    <button class="bn-btn" onclick="showPage('dashboard')" id="tab-dashboard">
+      <i class="ti ti-chart-bar" aria-hidden="true"></i>Dashboard
+    </button>
+    <button class="bn-btn" onclick="showPage('alertas')" id="tab-alertas">
+      <i class="ti ti-bell" aria-hidden="true"></i>Alertas
+      <span class="nb" id="abadge" style="display:none"></span>
+    </button>
+    <button class="bn-btn" onclick="showPage('fotos')" id="tab-fotos">
+      <i class="ti ti-photo" aria-hidden="true"></i>Fotos
+      <span class="nb" id="ptbadge" style="display:none;background:#283593"></span>
+    </button>
+    <button class="bn-btn" onclick="showPage('relatorio')" id="tab-relatorio">
+      <i class="ti ti-file-text" aria-hidden="true"></i>Relatório
+    </button>
+  </div>
+
+  <!-- Modal bottom-sheet -->
+  <div class="mwrap" id="modal" onclick="closeModal(event)">
+    <div class="mbox" onclick="event.stopPropagation()">
+      <div class="mhandle"></div>
+      <div class="mtitle">
+        <i class="ti ti-pencil" style="color:var(--navy);font-size:18px" aria-hidden="true"></i>
+        <span id="modal-title-txt">Atualizar serviço</span>
+      </div>
+      <div class="mfield">
+        <label>Status</label>
+        <select id="mstatus">
+          <option value="pendente">⏳ Pendente</option>
+          <option value="andamento">🔄 Em andamento</option>
+          <option value="concluido">✅ Concluído</option>
+          <option value="atrasado">⚠️ Atrasado</option>
+        </select>
+      </div>
+      <div class="mfield"><label>Data de conclusão</label><input type="date" id="mdate"></div>
+      <div class="mfield"><label>Observação</label><textarea id="mobs" placeholder="Descreva o andamento, problemas ou detalhes..."></textarea></div>
+      <div class="mfield">
+        <label><i class="ti ti-camera" style="font-size:13px;vertical-align:-1px" aria-hidden="true"></i> Fotos do serviço</label>
+        <div class="uarea">
+          <input type="file" accept="image/*" multiple id="ph-input" onchange="handleUpload(event)">
+          <i class="ti ti-cloud-upload" aria-hidden="true"></i>
+          <p>Toque para adicionar fotos</p>
+          <small>JPG, PNG — múltiplas fotos permitidas</small>
+        </div>
+        <div class="pgrid" id="ph-prev"></div>
+      </div>
+      <div class="macts">
+        <button class="btn" onclick="closeModal()">Cancelar</button>
+        <button class="btn btnp" id="btn-salvar" onclick="saveModal()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lbwrap" id="lightbox" onclick="closeLB()">
+    <button class="lbclose" onclick="closeLB()"><i class="ti ti-x" aria-hidden="true"></i></button>
+    <img id="lb-img" src="" alt="Foto do serviço">
+    <div class="lb-controls">
+      <button class="lbnav" id="lb-prev" onclick="event.stopPropagation();lbNav(-1)"><i class="ti ti-chevron-left" aria-hidden="true"></i></button>
+      <span class="lbcap" id="lb-cap"></span>
+      <button class="lbnav" id="lb-next" onclick="event.stopPropagation();lbNav(1)"><i class="ti ti-chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+
+// ═══════════════════════════════════════════════════════════════
+//  CONFIGURAÇÃO FIXA — definida na hospedagem e no Drive
+// ═══════════════════════════════════════════════════════════════
+const GAS_URL  = 'https://script.google.com/macros/s/AKfycbwpUDoOfK6DbEmqGNvgBuSyfeDO_B0xZpHgN17eb61S3700jMNGF-3QotQZ_R21n2bAUQ/exec';
+
+// ── Login / Sessão ────────────────────────────────────────────
+// Sessão salva no localStorage (permanente no dispositivo)
+let SESSION = JSON.parse(localStorage.getItem('to_session') || 'null');
+let CFG_USER = SESSION ? SESSION.usuario : '';
+
+function checkSession(){
+  if(SESSION){
+    document.getElementById('login-overlay').classList.add('hidden');
+    // Atualiza subtítulo da topbar com usuário e obra
+    const sub = document.getElementById('topbar-sub');
+    if(sub) sub.textContent = SESSION.obra ? SESSION.obra + ' · ' + SESSION.usuario : SESSION.usuario;
+    return true;
+  } else {
+    document.getElementById('login-overlay').classList.remove('hidden');
+    return false;
+  }
+}
+
+async function doLogin(){
+  const usuario = document.getElementById('ln-user').value.trim();
+  const senha   = document.getElementById('ln-pass').value;
+  const obra    = document.getElementById('ln-obra').value.trim();
+  const err     = document.getElementById('ln-err');
+  const btn     = document.getElementById('ln-btn');
+
+  if(!usuario || !senha){ err.textContent='Preencha usuário e senha.'; return; }
+  if(!obra){ err.textContent='Informe a obra / projeto.'; return; }
+
+  err.textContent='';
+  btn.disabled=true;
+  btn.innerHTML='<i class="ti ti-loader-2" style="animation:spin .8s linear infinite" aria-hidden="true"></i> Verificando...';
+
+  try {
+    const res = await fetch(GAS_URL + '?acao=login&usuario=' + encodeURIComponent(usuario) + '&senha=' + encodeURIComponent(senha));
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+
+    if(data.ok){
+      SESSION = { usuario: data.data.nome || usuario, obra, loginEm: new Date().toISOString() };
+      CFG_USER = SESSION.usuario;
+      localStorage.setItem('to_session', JSON.stringify(SESSION));
+      checkSession();
+      // Registra acesso na planilha
+      apiPost({ acao:'registrarAcesso', usuario: SESSION.usuario, obra, acao2:'login' }).catch(()=>{});
+      loadFromSheets();
+    } else {
+      err.textContent = data.erro || 'Usuário ou senha incorretos.';
+    }
+  } catch(ex){
+    err.textContent = 'Erro de conexão. Tente novamente.';
+    console.error(ex);
+  }
+
+  btn.disabled=false;
+  btn.innerHTML='<i class="ti ti-login" aria-hidden="true"></i> Entrar';
+}
+
+function doLogout(){
+  if(!confirm('Deseja sair?')) return;
+  localStorage.removeItem('to_session');
+  SESSION=null; CFG_USER='';
+  document.getElementById('login-overlay').classList.remove('hidden');
+  // Limpa campos para não expor dados
+  document.getElementById('ln-pass').value='';
+  document.getElementById('ln-err').textContent='';
+}
+
+// Estilo do spinner inline
+const _sty=document.createElement('style');
+_sty.textContent='@keyframes spin{to{transform:rotate(360deg)}}';
+document.head.appendChild(_sty);
+
+// ── Dados dinâmicos — carregados da planilha ──────────────────
+// ICONS: mapa etapa→ícone Tabler; etapas não mapeadas usam ti-tool
+const ICONS = {'Abertura da parede':'ti-wall','Fechamento shaft':'ti-door','Fechamento parede':'ti-barrier-block','Fechamento lógica':'ti-plug-connected','Pintura':'ti-paint'};
+
+let ANDARES = [];
+let ETAPAS  = [];
+let DATAS   = {};
+
+// ── Estado local ──────────────────────────────────────────────
+const today    = new Date(); today.setHours(0,0,0,0);
+const todayStr = today.toISOString().slice(0,10);
+let D = {}; // { "Andar::Etapa": { status, dataConclusao, obs, fotos:[] } }
+
+function key(a,e){ return a+'::'+e; }
+
+function initD(){
+  ANDARES.forEach(a => {
+    ETAPAS.forEach(e => {
+      if(!D[key(a,e)]) D[key(a,e)] = {status:autoS(a), dataConclusao:'', obs:'', fotos:[]};
+    });
+  });
+}
+
+function autoS(a){
+  const p = new Date((DATAS[a]||todayStr)+'T00:00:00');
+  if(p < today) return 'atrasado';
+  if(p.getTime()===today.getTime()) return 'andamento';
+  return 'pendente';
+}
+
+function getS(a,e){
+  const d = D[key(a,e)];
+  if(!d) return 'pendente';
+  return d.dataConclusao ? 'concluido' : d.status;
+}
+
+function si(s){
+  const m={
+    concluido:{l:'Concluído',c:'sc',col:'#2E7D32',bg:'#E8F5E9',i:'ti-circle-check'},
+    andamento:{l:'Em andamento',c:'sa',col:'#E65100',bg:'#FFF3E0',i:'ti-refresh'},
+    atrasado:{l:'Atrasado',c:'sat',col:'#B71C1C',bg:'#FFEBEE',i:'ti-alert-circle'},
+    pendente:{l:'Pendente',c:'sp',col:'#9E9E9E',bg:'#F5F5F5',i:'ti-clock'}
+  };
+  return m[s]||m.pendente;
+}
+
+function fpct(a){
+  let d=0;
+  ETAPAS.forEach(e=>{ if(getS(a,e)==='concluido') d++; });
+  return Math.round(d/ETAPAS.length*100);
+}
+
+// ── Utilitário: normaliza qualquer valor de data para "YYYY-MM-DD" ─
+// Aceita: string ISO, string DD/MM/YYYY, número serial do Sheets/Excel,
+//         objeto Date serializado, ou vazio (devolve todayStr como fallback)
+function parseDateStr(val){
+  if(!val && val !== 0) return todayStr;
+
+  // Número serial do Sheets/Excel (dias desde 30/12/1899)
+  if(typeof val === 'number'){
+    const d = new Date(Date.UTC(1899, 11, 30) + val * 86400000);
+    return d.toISOString().slice(0,10);
+  }
+
+  const s = String(val).trim();
+  if(!s) return todayStr;
+
+  // Já está no formato YYYY-MM-DD (possivelmente com T e fuso)
+  if(/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0,10);
+
+  // Formato DD/MM/YYYY
+  if(/^\d{2}\/\d{2}\/\d{4}/.test(s)){
+    const [d,m,y] = s.split('/');
+    return `${y}-${m}-${d}`;
+  }
+
+  // Tenta parse genérico como último recurso
+  const d = new Date(s);
+  if(!isNaN(d)) return d.toISOString().slice(0,10);
+
+  return todayStr; // fallback seguro
+}
+
+// ── Sync bar ──────────────────────────────────────────────────
+function setSyncBar(state, msg){
+  const bar = document.getElementById('sync-bar');
+  bar.className = 'sync-bar ' + state;
+  document.getElementById('sync-msg').textContent = msg;
+}
+
+// ── Google Sheets API ─────────────────────────────────────────
+// ── Camada de comunicação com o Apps Script ───────────────────
+// GET simples (sem headers customizados) → sem preflight CORS
+async function apiGet(acao){
+  const r = await fetch(GAS_URL + '?acao=' + acao);
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// POST com Content-Type: text/plain → sem preflight CORS
+async function apiPost(body){
+  const r = await fetch(GAS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  });
+  if(!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+// ── Carrega tudo em uma única chamada GET ─────────────────────
+async function loadFromSheets(forceNotify=false){
+  if(!GAS_URL){ setSyncBar('error','URL do Apps Script não configurada'); return; }
+  setSyncBar('syncing','Carregando dados do Sheets...');
+  try {
+    const res = await apiGet('tudo');
+    if(!res.ok) throw new Error(res.erro || 'Erro desconhecido');
+
+    const { andares, etapas, servicos, fotos } = res.data;
+
+    // Aplica configuração de andares e etapas
+    if(andares && andares.length){
+      ANDARES = andares.map(a => a.Andar);
+      DATAS   = {};
+      andares.forEach(a => {
+        DATAS[a.Andar] = parseDateStr(a.DataPrevista);
+      });
+    }
+    if(etapas && etapas.length){
+      ETAPAS = etapas.map(e => e.Etapa);
+    }
+
+    initD(); // garante estrutura para todos os pares
+
+    // Aplica status e observações
+    (servicos || []).forEach(s => {
+      const k = key(s.Andar, s.Etapa);
+      if(D[k]){
+        if(s.Status)        D[k].status        = s.Status;
+        if(s.DataConclusao) D[k].dataConclusao = s.DataConclusao;
+        if(s.Obs)           D[k].obs           = s.Obs;
+      }
+    });
+
+    // Agrupa fotos por andar+etapa
+    // Cada item usa `url` (link do Drive) — não base64
+    (fotos || []).forEach(f => {
+      const k = key(f.Andar, f.Etapa);
+      if(D[k]){
+        if(!D[k].fotos) D[k].fotos = [];
+        D[k].fotos.push({ name: f.NomeFoto, url: f.Url, fileId: f.FileId, dataUpload: f.EnviadoEm, usuario: f.Usuario });
+      }
+    });
+
+    setSyncBar('ok', 'Sincronizado · ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    renderAll();
+    if(forceNotify) showToast('Dados recarregados do Sheets!');
+  } catch(ex){
+    setSyncBar('error','Erro de conexão — verifique a URL');
+    console.error(ex);
+  }
+}
+
+// ── Salva status/obs de um serviço ────────────────────────────
+async function pushItem(a, e){
+  if(!GAS_URL) return;
+  const d = D[key(a,e)];
+  setSyncBar('syncing','Salvando...');
+  try {
+    const res = await apiPost({
+      acao:          'salvarServico',
+      Andar:         a,
+      Etapa:         e,
+      Status:        d.status,
+      DataConclusao: d.dataConclusao,
+      Obs:           d.obs,
+      Usuario:       CFG_USER
+    });
+    if(res.ok) setSyncBar('ok','Salvo · '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    else setSyncBar('error','Erro: ' + res.erro);
+  } catch(ex){
+    setSyncBar('error','Erro de rede');
+  }
+}
+
+// ── Envia fotos novas ─────────────────────────────────────────
+async function pushPhotos(a, e, newPhotos){
+  if(!GAS_URL || !newPhotos.length) return;
+  setSyncBar('syncing','Enviando ' + newPhotos.length + ' foto(s) para o Drive...');
+  try {
+    // Envia o base64 completo; o Apps Script salva no Drive e grava só a URL na planilha
+    const res = await apiPost({
+      acao:    'salvarFotos',
+      Andar:   a,
+      Etapa:   e,
+      fotos:   newPhotos.map(f => ({ NomeFoto: f.name, Base64: f.src })),
+      Usuario: CFG_USER
+    });
+    if(res.ok){
+      const msg = 'Fotos salvas no Drive · ' + new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      setSyncBar('ok', msg);
+      if(res.data && res.data.rejeitadas && res.data.rejeitadas.length)
+        showToast('Atenção: ' + res.data.rejeitadas.length + ' foto(s) não enviada(s)', 'error');
+    } else {
+      setSyncBar('error','Erro: ' + res.erro);
+    }
+  } catch(ex){
+    setSyncBar('error','Erro de rede ao enviar fotos');
+    console.error(ex);
+  }
+}
+
+// ── Exclui foto remota ────────────────────────────────────────
+async function deletePhotoRemote(a, e, idx){
+  if(!GAS_URL) return;
+  await apiPost({ acao: 'excluirFoto', Andar: a, Etapa: e, indice: idx });
+}
+
+
+// ── Modal ─────────────────────────────────────────────────────
+let ET=null, mphotos=[], mNewPhotos=[];
+
+function openModal(a,e){
+  ET={a,e};
+  const d=D[key(a,e)]||{};
+  document.getElementById('modal-title-txt').textContent=a+' — '+e;
+  document.getElementById('mstatus').value=d.status||'pendente';
+  document.getElementById('mdate').value=d.dataConclusao||'';
+  document.getElementById('mobs').value=d.obs||'';
+  mphotos=[...(d.fotos||[])];
+  mNewPhotos=[];
+  renderMP();
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(ev){
+  if(!ev||ev.target===document.getElementById('modal'))
+    document.getElementById('modal').classList.remove('open');
+}
+
+async function saveModal(){
+  const {a,e}=ET;
+  const btn=document.getElementById('btn-salvar');
+  btn.disabled=true; btn.innerHTML='<i class="ti ti-loader spin"></i> Salvando...';
+
+  const prev = D[key(a,e)]||{};
+  D[key(a,e)]={
+    status:        document.getElementById('mstatus').value,
+    dataConclusao: document.getElementById('mdate').value,
+    obs:           document.getElementById('mobs').value,
+    fotos:         mphotos.map(f => ({
+      name:      f.name,
+      url:       f.url   || f.src,  // fotos salvas têm url; novas ainda têm src (base64 local)
+      src:       f.src   || '',     // mantido só para exibição local antes do reload
+      fileId:    f.fileId || '',
+      dataUpload: f.dataUpload || '',
+      usuario:   f.usuario || CFG_USER
+    }))
+  };
+
+  document.getElementById('modal').classList.remove('open');
+  renderAll();
+
+  // Push em paralelo
+  await pushItem(a,e);
+  if(mNewPhotos.length) await pushPhotos(a,e,mNewPhotos);
+
+  btn.disabled=false; btn.innerHTML='Salvar';
+}
+
+// ── Upload de fotos ───────────────────────────────────────────
+// Lê cada arquivo como base64 e exibe preview local.
+// O arquivo real (qualidade original) é enviado ao Apps Script,
+// que o salva no Google Drive e grava apenas a URL na planilha.
+function lerArquivoComoBase64(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Falha ao ler: ' + file.name));
+    reader.onload  = ev => resolve({ src: ev.target.result, name: file.name });
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleUpload(ev){
+  const files = [...ev.target.files];
+  ev.target.value = '';
+  if(!files.length) return;
+
+  showToast('Lendo ' + files.length + ' foto(s)...');
+
+  const resultados = await Promise.allSettled(files.map(f => lerArquivoComoBase64(f)));
+
+  resultados.forEach((r, i) => {
+    if(r.status === 'fulfilled'){
+      mphotos.push(r.value);
+      mNewPhotos.push(r.value);
+    } else {
+      showToast('Erro: ' + files[i].name, 'error');
+    }
+  });
+
+  renderMP();
+}
+
+function renderMP(){
+  document.getElementById('ph-prev').innerHTML=mphotos.map((p,i)=>{
+    const exibir = p.url || p.src; // url = Drive; src = base64 local ainda não enviado
+    return `<div class="pitem"><img src="${exibir}" alt="${p.name}" onclick="openLBM(${i})">
+     <button class="pdel" onclick="delMP(${i})"><i class="ti ti-x" aria-hidden="true"></i></button></div>`;
+  }).join('');
+}
+
+async function delMP(i){
+  const {a,e}=ET;
+  // Se a foto já estava salva no Sheets (não é nova), remove lá também
+  const isNew = mphotos.length - mNewPhotos.length <= i;
+  if(!isNew){
+    const remoteIdx = i; // índice no Sheets
+    deletePhotoRemote(a,e,remoteIdx);
+  } else {
+    mNewPhotos.splice(i-(mphotos.length-mNewPhotos.length),1);
+  }
+  mphotos.splice(i,1);
+  renderMP();
+}
+
+function toggleCheck(a,e){
+  const d=D[key(a,e)];
+  if(getS(a,e)==='concluido'){ d.dataConclusao=''; d.status=autoS(a); }
+  else{ d.dataConclusao=todayStr; d.status='concluido'; }
+  renderAll();
+  pushItem(a,e);
+}
+
+function toggleFloor(id){
+  document.getElementById('fb-'+id).classList.toggle('open');
+  document.getElementById('fc-'+id).classList.toggle('open');
+}
+
+// ── Andamento ─────────────────────────────────────────────────
+function renderAndamento(){
+  const q=document.getElementById('srch').value.toLowerCase();
+  const fs=document.getElementById('fstatus').value;
+  let html='';
+  ANDARES.forEach((a,ai)=>{
+    const mA=a.toLowerCase().includes(q);
+    const ets=ETAPAS.filter(e=>(e.toLowerCase().includes(q)||mA)&&(!fs||getS(a,e)===fs));
+    if(!ets.length&&q) return;
+    const p=fpct(a); const bc=p===100?'#2E7D32':p>0?'#1A237E':'#9E9E9E';
+    const id='f'+ai;
+    html+=`<div class="floor-card">
+      <div class="floor-hdr" onclick="toggleFloor('${id}')">
+        <div class="fbadge">${a}</div>
+        <div class="fpw"><div class="fpb" style="width:${p}%;background:${bc}"></div></div>
+        <div class="fpct">${p}%</div>
+        <i class="ti ti-chevron-down fchev" id="fc-${id}" aria-hidden="true"></i>
+      </div>
+      <div class="floor-body" id="fb-${id}">`;
+    ets.forEach(e=>{
+      const d=D[key(a,e)]||{}; const s=getS(a,e); const inf=si(s);
+      
+      const prevF=new Date((DATAS[a]||todayStr)+'T00:00:00').toLocaleDateString('pt-BR');
+      const isT=DATAS[a]===todayStr;
+      const pc=d.fotos?d.fotos.length:0;
+      const th=pc>0?`<img class="pthumb" src="${d.fotos[0].url || d.fotos[0].src}" alt="foto" onclick="openLBS('${a}','${e}',0)">`:'' ;
+      html+=`<div class="erow">
+        <div class="eico" style="background:${inf.bg}"><i class="ti ${ICONS[e]||'ti-tool'}" style="color:${inf.col}" aria-hidden="true"></i></div>
+        <div class="einfo">
+          <div class="ename">${e}${pc>0?` <span class="pcbadge"><i class="ti ti-photo" style="font-size:9px" aria-hidden="true"></i> ${pc}</span>`:''}</div>
+          <div class="edate">Prev: ${prevF}${isT?' <span class="todaytag">hoje</span>':''}${d.dataConclusao?' · Concl: '+new Date(parseDateStr(d.dataConclusao)+'T12:00:00').toLocaleDateString('pt-BR'):''}</div>
+        </div>
+        <div class="eacts">${th}<span class="sbadge ${inf.c}">${inf.l}</span>
+          <button class="btr ${s==='concluido'?'done':''}" onclick="toggleCheck('${a}','${e}')" aria-label="Concluir">
+            <i class="ti ${s==='concluido'?'ti-check':'ti-circle'}" aria-hidden="true"></i>
+          </button>
+          <button class="btr cam" onclick="openModal('${a}','${e}')" aria-label="Editar / foto">
+            <i class="ti ti-camera" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>`;
+    });
+    html+=`</div></div>`;
+  });
+  if(!html) html=`<div class="empty"><i class="ti ti-search" aria-hidden="true"></i><p>Nenhum resultado encontrado</p></div>`;
+  document.getElementById('and-list').innerHTML=html;
+}
+
+// ── Dashboard ─────────────────────────────────────────────────
+function renderDashboard(){
+  let c={concluido:0,andamento:0,atrasado:0,pendente:0};
+  ANDARES.forEach(a=>ETAPAS.forEach(e=>{ c[getS(a,e)]++; }));
+  const tot=ANDARES.length*ETAPAS.length;
+  document.getElementById('kpi-grid').innerHTML=[
+    {k:'concluido',l:'Concluídos',cl:'kvg',i:'ti-circle-check'},
+    {k:'andamento',l:'Em andamento',cl:'kvo',i:'ti-refresh'},
+    {k:'atrasado',l:'Atrasados',cl:'kvr',i:'ti-alert-circle'},
+    {k:'pendente',l:'Pendentes',cl:'kvgr',i:'ti-clock'}
+  ].map(x=>`<div class="kcard"><div class="klbl"><i class="ti ${x.i}" style="font-size:13px" aria-hidden="true"></i>${x.l}</div><div class="kval ${x.cl}">${c[x.k]}</div><div class="ksub">${Math.round(c[x.k]/tot*100)}% do total</div></div>`).join('');
+  document.getElementById('prog-and').innerHTML=ANDARES.map(a=>{
+    const p=fpct(a);const cl=p===100?'#2E7D32':p>0?'#1A237E':'#C5CAE9';
+    return`<div class="prow"><div class="plbl">${a}</div><div class="pbw"><div class="pbar" style="width:${p}%;background:${cl}"></div></div><div class="pnum">${p}%</div></div>`;
+  }).join('');
+  document.getElementById('prog-et').innerHTML=ETAPAS.map(e=>{
+    let d=0; ANDARES.forEach(a=>{ if(getS(a,e)==='concluido') d++; });
+    const p=Math.round(d/ANDARES.length*100);const cl=p===100?'#2E7D32':p>0?'#1A237E':'#C5CAE9';
+    return`<div class="prow"><div class="plbl">${e}</div><div class="pbw"><div class="pbar" style="width:${p}%;background:${cl}"></div></div><div class="pnum">${p}%</div></div>`;
+  }).join('');
+}
+
+// ── Alertas ───────────────────────────────────────────────────
+function renderAlertas(){
+  let atr=[],em=[];
+  ANDARES.forEach(a=>ETAPAS.forEach(e=>{
+    const s=getS(a,e);const pr=new Date((DATAS[a]||todayStr)+'T00:00:00');
+    const di=Math.round((today-pr)/86400000);
+    if(s==='atrasado') atr.push({a,e,di});
+    if(s==='andamento') em.push({a,e});
+  }));
+  document.getElementById('abadge').textContent=atr.length;
+  document.getElementById('abadge').style.display=atr.length?'inline':'none';
+  let html='';
+  if(atr.length){
+    html+=`<div class="alert-sec"><div class="alert-hdr" style="background:#FFEBEE;color:#B71C1C"><i class="ti ti-alert-circle" aria-hidden="true"></i>${atr.length} serviço(s) atrasado(s)</div>`;
+    atr.forEach(it=>{html+=`<div class="alert-row"><div class="alert-ico" style="background:#FFEBEE"><i class="ti ti-clock-x" style="color:#B71C1C" aria-hidden="true"></i></div><div class="einfo"><div class="ename" style="color:#B71C1C">${it.a} — ${it.e}</div><div class="edate">${it.di} dia(s) em atraso</div></div><button class="btn btnp" style="font-size:12px;padding:8px 12px;flex:0" onclick="openModal('${it.a}','${it.e}')">Atualizar</button></div>`;});
+    html+=`</div>`;
+  }
+  if(em.length){
+    html+=`<div class="alert-sec"><div class="alert-hdr" style="background:#FFF3E0;color:#E65100"><i class="ti ti-refresh" aria-hidden="true"></i>${em.length} em andamento hoje</div>`;
+    em.forEach(it=>{html+=`<div class="alert-row"><div class="alert-ico" style="background:#FFF3E0"><i class="ti ti-tool" style="color:#E65100" aria-hidden="true"></i></div><div class="einfo"><div class="ename">${it.a} — ${it.e}</div><div class="edate">Previsto para hoje</div></div><button class="btn btnp" style="font-size:12px;padding:8px 12px;flex:0" onclick="openModal('${it.a}','${it.e}')">Atualizar</button></div>`;});
+    html+=`</div>`;
+  }
+  if(!atr.length&&!em.length) html=`<div class="empty"><i class="ti ti-circle-check" style="color:#2E7D32;opacity:1" aria-hidden="true"></i><p style="color:#2E7D32;font-weight:600">Tudo em dia!</p></div>`;
+  document.getElementById('alertas-list').innerHTML=html;
+}
+
+// ── Fotos ─────────────────────────────────────────────────────
+function renderFotos(){
+  let tot=0;let html='';
+  ANDARES.forEach(a=>{
+    let bl='';
+    ETAPAS.forEach(e=>{
+      const d=D[key(a,e)]||{};
+      if(d.fotos&&d.fotos.length){
+        tot+=d.fotos.length;
+        bl+=`<div class="etapa-fotos">
+          <div class="etapa-fotos-label"><i class="ti ${ICONS[e]||'ti-tool'}" aria-hidden="true"></i>${e}<span class="pcbadge">${d.fotos.length}</span>
+            <button style="margin-left:auto;padding:3px 10px;border-radius:999px;border:1.5px solid var(--border);background:var(--white);font-size:11px;font-weight:600;cursor:pointer;color:var(--navy)" onclick="openModal('${a}','${e}')">+ Foto</button>
+          </div>
+          <div class="pgrid">${d.fotos.map((f,i)=>`<div class="pitem" onclick="openLBS('${a}','${e}',${i})"><img src="${f.url||f.src}" alt="${f.name}"></div>`).join('')}</div>
+        </div>`;
+      }
+    });
+    if(bl) html+=`<div class="fotos-section"><div class="fotos-hdr"><i class="ti ti-building" style="color:var(--navy);font-size:18px" aria-hidden="true"></i><span>${a}</span></div><div class="fotos-body">${bl}</div></div>`;
+  });
+  document.getElementById('ptbadge').textContent=tot;
+  document.getElementById('ptbadge').style.display=tot?'inline':'none';
+  if(!html) html=`<div class="empty"><i class="ti ti-photo-off" aria-hidden="true"></i><p>Nenhuma foto adicionada ainda.<br>Use o botão <i class="ti ti-camera" style="font-size:13px;vertical-align:-2px"></i> em qualquer serviço.</p></div>`;
+  document.getElementById('fotos-list').innerHTML=html;
+}
+
+// ── Relatório ─────────────────────────────────────────────────
+function renderRelChecklist(){
+  document.getElementById('rel-checklist').innerHTML=ANDARES.map((a,i)=>{
+    const p=fpct(a);const sc=p===100?'sc':p>0?'sa':'sp';const sl=p===100?'Concluído':p>0?'Em andamento':'Pendente';
+    const pcs=ETAPAS.reduce((n,e)=>n+(D[key(a,e)]&&D[key(a,e)].fotos?D[key(a,e)].fotos.length:0),0);
+    return`<div class="rchkrow">
+      <input type="checkbox" id="rc${i}" value="${a}" checked>
+      <label for="rc${i}">
+        <strong>${a}</strong>
+        <span class="sbadge ${sc}" style="font-size:9px">${sl} ${p}%</span>
+        ${pcs>0?`<span class="pcbadge"><i class="ti ti-photo" style="font-size:9px" aria-hidden="true"></i> ${pcs}</span>`:''}
+      </label>
+    </div>`;
+  }).join('');
+}
+
+function selAll(v){ ANDARES.forEach((_,i)=>{ const cb=document.getElementById('rc'+i);if(cb)cb.checked=v; }); }
+function selConcluidos(){ ANDARES.forEach((a,i)=>{ const cb=document.getElementById('rc'+i);if(cb)cb.checked=fpct(a)===100; }); }
+
+// Converte qualquer URL do Drive para o formato de exibição direta
+// Suporta: /file/d/ID/view, /open?id=ID, /uc?id=ID, e base64 (retorna sem modificar)
+function driveViewUrl(url){
+  if(!url) return '';
+  if(url.startsWith('data:')) return url; // base64 local, já ok
+  // Extrai o fileId de qualquer formato de link do Drive
+  let m = url.match(/\/file\/d\/([^\/\?&]+)/);
+  if(!m) m = url.match(/[?&]id=([^&]+)/);
+  if(m && m[1]) return 'https://drive.google.com/uc?export=view&id=' + m[1];
+  return url; // URL desconhecida, retorna como está
+}
+
+function gerarRelatorio(){
+  const titulo=document.getElementById('rel-titulo').value||'Relatório de Serviços — Torre Olimpo';
+  const resp=document.getElementById('rel-resp').value;
+  const incFotos=document.getElementById('rel-fotos').checked;
+  const incObs=document.getElementById('rel-obs').checked;
+  const incPen=document.getElementById('rel-pen').checked;
+  const dataNow=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
+  const hora=new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  const andSel=ANDARES.filter((_,i)=>{ const cb=document.getElementById('rc'+i);return cb&&cb.checked; });
+  if(!andSel.length){showToast('Selecione pelo menos um andar.','error');return;}
+
+  let tot=0,conc=0,atr=0;
+  andSel.forEach(a=>ETAPAS.forEach(e=>{tot++;const s=getS(a,e);if(s==='concluido')conc++;if(s==='atrasado')atr++;}));
+  const sBg={concluido:'#E8F5E9',andamento:'#FFF3E0',atrasado:'#FFEBEE',pendente:'#F5F5F5'};
+  const sCol={concluido:'#1B5E20',andamento:'#BF360C',atrasado:'#7F0000',pendente:'#424242'};
+  const sLbl={concluido:'Concluído',andamento:'Em andamento',atrasado:'Atrasado',pendente:'Pendente'};
+  let body='';
+  andSel.forEach(a=>{
+    const p=fpct(a);
+    const rows=ETAPAS.map(e=>{
+      const d=D[key(a,e)]||{};const s=getS(a,e);
+      if(!incPen&&s==='pendente') return '';
+      const prevF=new Date((DATAS[a]||todayStr)+'T00:00:00').toLocaleDateString('pt-BR');
+      const conclF=d.dataConclusao?new Date(parseDateStr(d.dataConclusao)+'T12:00:00').toLocaleDateString('pt-BR'):'—';
+      const obsH=incObs&&d.obs?'<div style="background:#F8F9FA;border-left:3px solid #CFD8DC;padding:7px 11px;margin-top:7px;border-radius:0 4px 4px 0;font-size:12px;color:#455A64"><b>Obs:</b> '+d.obs+'</div>':'';
+      let ftsH='';
+      if(incFotos&&d.fotos&&d.fotos.length){
+        const imgs=d.fotos.map(f=>{
+          // Usa a URL de thumbnail do Drive (já pública via ANYONE_WITH_LINK no GAS)
+          // Fallback para src base64 se a foto ainda não foi enviada ao Drive
+          const raw=f.url||f.src||'';
+          if(!raw) return '';
+          let src=raw;
+          if(raw.startsWith('http')){let m=raw.match(/\/file\/d\/([^\/\?&]+)/);if(!m)m=raw.match(/[?&]id=([^&]+)/);if(m&&m[1])src='https://drive.google.com/thumbnail?id='+m[1]+'&sz=w800';}
+          return '<div style="width:calc(25% - 6px);flex-shrink:0"><img src="'+src+'" style="width:100%;height:auto;display:block;border-radius:6px;border:1px solid #E0E0E0" onerror="this.parentElement.style.display=\'none\'"></div>';
+        }).join('');
+        if(imgs) ftsH='<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:100%">'+imgs+'</div>';
+      }
+      const hasDetails=(obsH||ftsH);
+      return'<tr style="border-bottom:'+(hasDetails?'none':'1px solid #F0F0F0')+';vertical-align:middle">'
+        +'<td style="padding:10px 12px;font-size:13px">'+e+'</td>'
+        +'<td style="padding:10px 12px"><span style="background:'+sBg[s]+';color:'+sCol[s]+';font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px">'+sLbl[s]+'</span></td>'
+        +'<td style="padding:10px 12px;font-size:12px;color:#616161">'+prevF+'</td>'
+        +'<td style="padding:10px 12px;font-size:12px;color:'+(s==='concluido'?'#1B5E20':'#616161')+';font-weight:'+(s==='concluido'?700:400)+'">'+conclF+'</td>'
+        +'</tr>'
+        +(hasDetails?'<tr style="border-bottom:1px solid #F0F0F0"><td colspan="4" style="padding:0 14px 14px 14px">'+obsH+ftsH+'</td></tr>':'');
+    }).join('');
+    body+='<div style="page-break-inside:avoid;margin-bottom:24px">'
+      +'<div style="background:#1A237E;color:#fff;padding:13px 18px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between">'
+      +'<span style="font-size:15px;font-weight:700">'+a+'</span>'
+      +'<div style="display:flex;align-items:center;gap:10px">'
+      +'<span style="font-size:12px;opacity:.8">'+p+'% concluído</span>'
+      +'<div style="width:80px;height:5px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden"><div style="width:'+p+'%;height:100%;background:#fff;border-radius:3px"></div></div>'
+      +'</div></div>'
+      +'<table style="width:100%;border-collapse:collapse;border:1px solid #E0E0E0;border-top:none;font-family:Arial,sans-serif">'
+      +'<thead><tr style="background:#F5F5F5">'
+      +'<th style="padding:9px 12px;text-align:left;font-size:11px;color:#757575;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Serviço</th>'
+      +'<th style="padding:9px 12px;text-align:left;font-size:11px;color:#757575;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Status</th>'
+      +'<th style="padding:9px 12px;text-align:left;font-size:11px;color:#757575;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Previsto</th>'
+      +'<th style="padding:9px 12px;text-align:left;font-size:11px;color:#757575;font-weight:700;text-transform:uppercase;letter-spacing:.3px">Conclusão</th>'
+            +'</tr></thead>'
+      +'<tbody>'+rows+'</tbody></table></div>';
+  });
+
+  const htmlRel='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+titulo+'</title>'
+    +'<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Arial,sans-serif;background:#F5F5F5;color:#212121;padding:20px}@media print{body{background:#fff;padding:0}.noprint{display:none}img{max-width:100%;page-break-inside:avoid}tr{page-break-inside:avoid}}</style>'
+    +'</head><body><div style="max-width:900px;margin:0 auto">'
+    +'<div style="background:#1A237E;color:#fff;padding:24px 28px;border-radius:10px;margin-bottom:22px">'
+    +'<h1 style="font-size:20px;font-weight:700;margin-bottom:8px">'+titulo+'</h1>'
+    +'<div style="font-size:13px;opacity:.85;display:flex;flex-wrap:wrap;gap:16px">'
+    +'<span>Emitido em: '+dataNow+' às '+hora+'</span>'
+    +(resp?'<span>Responsável: '+resp+'</span>':'')
+    +'<span>Andares selecionados: '+andSel.length+'</span></div></div>'
+    +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px">'
+    +'<div style="background:#E8F5E9;border-radius:8px;padding:16px;text-align:center"><div style="font-size:11px;color:#1B5E20;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">Concluídos</div><div style="font-size:30px;font-weight:700;color:#1B5E20">'+conc+'</div><div style="font-size:11px;color:#2E7D32">'+Math.round(conc/tot*100)+'% do total</div></div>'
+    +'<div style="background:#FFEBEE;border-radius:8px;padding:16px;text-align:center"><div style="font-size:11px;color:#7F0000;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">Atrasados</div><div style="font-size:30px;font-weight:700;color:#7F0000">'+atr+'</div><div style="font-size:11px;color:#B71C1C">'+Math.round(atr/tot*100)+'% do total</div></div>'
+    +'<div style="background:#E8EAF6;border-radius:8px;padding:16px;text-align:center"><div style="font-size:11px;color:#283593;font-weight:700;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px">Total serviços</div><div style="font-size:30px;font-weight:700;color:#283593">'+tot+'</div><div style="font-size:11px;color:#3949AB">'+andSel.length+' andares</div></div>'
+    +'</div>'+body
+    +'<div style="margin-top:24px;padding-top:14px;border-top:1px solid #E0E0E0;text-align:center;font-size:11px;color:#9E9E9E">Torre Olimpo · '+dataNow+' às '+hora+(resp?' · '+resp:'')+'</div>'
+    +'</div><div class="noprint" style="position:fixed;bottom:20px;right:20px">'
+    +'<button onclick="window.print()" style="background:#1A237E;color:#fff;border:none;padding:12px 22px;border-radius:10px;font-size:14px;cursor:pointer;font-weight:700;font-family:Arial">Imprimir / Salvar PDF</button>'
+    +'</div></body></html>';
+
+  const win=window.open('','_blank');
+  if(!win){ showToast('Permita pop-ups para abrir o relatório.','error'); return; }
+  win.document.open();
+  win.document.write(htmlRel);
+  win.document.close();
+  document.getElementById('preview-area').innerHTML='<div class="succ-banner"><i class="ti ti-circle-check" aria-hidden="true"></i><div>Relatório aberto em nova aba!<br><small>'+andSel.length+' andares · '+tot+' serviços · Use "Imprimir" (Ctrl+P) para salvar como PDF.</small></div></div>';
+}
+
+// ── Lightbox ──────────────────────────────────────────────────
+let lbPh=[],lbIdx=0;
+function openLBS(a,e,i){lbPh=(D[key(a,e)]&&D[key(a,e)].fotos)||[];lbIdx=i;showLB();}
+function openLBM(i){lbPh=mphotos;lbIdx=i;showLB();}
+function showLB(){
+  if(!lbPh.length) return;
+  document.getElementById('lb-img').src=lbPh[lbIdx].url || lbPh[lbIdx].src;
+  document.getElementById('lb-cap').textContent=(lbIdx+1)+'/'+lbPh.length;
+  document.getElementById('lb-prev').style.display=lbPh.length>1?'flex':'none';
+  document.getElementById('lb-next').style.display=lbPh.length>1?'flex':'none';
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLB(){document.getElementById('lightbox').classList.remove('open');}
+function lbNav(d){lbIdx=(lbIdx+d+lbPh.length)%lbPh.length;document.getElementById('lb-img').src=lbPh[lbIdx].url||lbPh[lbIdx].src;document.getElementById('lb-cap').textContent=(lbIdx+1)+'/'+lbPh.length;}
+
+// ── Toast ─────────────────────────────────────────────────────
+function showToast(msg,type='ok'){
+  let t=document.getElementById('_toast');
+  if(!t){t=document.createElement('div');t.id='_toast';t.style.cssText='position:absolute;bottom:80px;left:50%;transform:translateX(-50%);background:#1A237E;color:#fff;padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;z-index:300;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.25);transition:opacity .3s';document.querySelector('.app').appendChild(t);}
+  t.style.background=type==='error'?'#B71C1C':'#1A237E';
+  t.textContent=msg;t.style.opacity='1';
+  clearTimeout(t._to);t._to=setTimeout(()=>{t.style.opacity='0';},2500);
+}
+
+// ── Navigation ────────────────────────────────────────────────
+function showPage(n){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bn-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+n).classList.add('active');
+  document.getElementById('tab-'+n).classList.add('active');
+  if(n==='relatorio') renderRelChecklist();
+}
+
+function renderAll(){renderAndamento();renderDashboard();renderAlertas();renderFotos();}
+
+// ── Init ──────────────────────────────────────────────────────
+document.getElementById('today-label').textContent = today.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'});
+
+// Mostra estado vazio enquanto aguarda a planilha
+document.getElementById('and-list').innerHTML =
+  '<div class="empty"><i class="ti ti-cloud-download" style="color:var(--navy);opacity:.5" aria-hidden="true"></i><p>Carregando dados da planilha...</p></div>';
+
+if(checkSession()){
+  loadFromSheets();
+}
+</script>
+</body>
+</html>
